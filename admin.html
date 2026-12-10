@@ -44,6 +44,16 @@
     </div>
   </div>
 <script>
+  // Guarda el PIN de la app (en iPhone, la app de Google no puede guardarlo por su cuenta)
+  var ORIGEN_APP = /^https:\/\/[a-z0-9-]+\.googleusercontent\.com$|^https:\/\/script\.google\.com$/;
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (!ORIGEN_APP.test(e.origin) || !d || typeof d !== 'object' || (d.clave !== 'pin' && d.clave !== 'pinAdmin')) return;
+    try {
+      if (d.micocat === 'guardar') localStorage.setItem('micocat_' + d.clave, String(d.valor || ''));
+      else if (d.micocat === 'leer') e.source.postMessage({ micocat: 'pin', clave: d.clave, valor: localStorage.getItem('micocat_' + d.clave) || '' }, e.origin);
+    } catch (err) {}
+  });
   // URL de la app web de Apps Script (Implementar → Gestionar implementaciones → URL)
   var APP_URL = 'https://script.google.com/macros/s/AKfycbzMSXB_YBxM4pbiKrxxgvVHi_W_eyLp9lRQIBDhPgp1eYKU9xuy8pjdvDByx8clF8jlqw/exec?vista=admin';
   var app = document.getElementById('app'), portada = document.getElementById('portada');
