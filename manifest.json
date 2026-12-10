@@ -1,0 +1,12 @@
+{
+  "name": "MicoCat Pedidos",
+  "short_name": "MicoCat",
+  "start_url": "./index.html",
+  "display": "browser",
+  "background_color": "#BBCF49",
+  "theme_color": "#BBCF49",
+  "icons": [
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
