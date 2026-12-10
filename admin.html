@@ -4,41 +4,60 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MicoCat Admin</title>
-<meta name="theme-color" content="#B4CB5A">
+<meta name="theme-color" content="#0F4122">
 <meta name="robots" content="noindex, nofollow">
+<!-- abrir como app independiente (sin barra de Safari) al agregarla a la pantalla de inicio -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MicoCat Admin">
 <link rel="apple-touch-icon" href="admin-apple-touch-icon.png">
 <link rel="icon" type="image/png" href="admin-192.png">
 <link rel="manifest" href="manifest-admin.json">
 <style>
-  html, body { margin: 0; height: 100%; background: #B4CB5A; }
-  /* la portada se dibuja en un "lienzo" con su misma proporción, centrado en la pantalla;
-     el recuadro se ubica en porcentajes del lienzo, así nunca tapa el logo */
-  .lienzo { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  html, body { margin: 0; height: 100%; background: #0F4122; overflow: hidden; }
+  /* la app de Google va dentro de esta página, a pantalla completa, debajo de la barra de estado */
+  #app { position: fixed; left: 0; right: 0; bottom: 0; top: env(safe-area-inset-top, 0px);
+         width: 100%; height: calc(100% - env(safe-area-inset-top, 0px)); border: 0; background: #F6F8F1; }
+  /* portada del catálogo mientras carga; el recuadro se ubica sobre la imagen, así nunca tapa el logo */
+  #portada { position: fixed; inset: 0; background: #B4CB5A; z-index: 2; transition: opacity .4s; }
+  #portada.fuera { opacity: 0; pointer-events: none; }
+  .lienzo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
             width: min(100vw, 56.03vh); aspect-ratio: 910 / 1624;
             background: url("portada.jpg") center / 100% 100% no-repeat; }
-  .lienzo a { position: absolute; inset: 0; }
-  .estado { position: absolute; left: 50%; right: 3%; top: 34%; pointer-events: none;
+  .estado { position: absolute; left: 50%; right: 3%; top: 34%;
             font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; text-align: center;
             background: #2F4D2E; color: #fff; border-radius: 0.8em; padding: 0.7em 0.3em 0.6em;
             font-size: min(4.4vw, 2.47vh); }
   .estado b { display: block; font-size: 1.15em; letter-spacing: .02em; white-space: nowrap; }
   .estado small { display: block; color: #B4CB5A; font-size: 0.75em; margin-top: 0.3em; }
+  .estado a { color: #fff; }
   .puntos::after { content: ""; animation: puntos 1.2s steps(4) infinite; }
   @keyframes puntos { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
 </style>
 </head>
 <body>
-  <div class="lienzo">
-    <a id="abrir" href="#" aria-label="Abrir administración"></a>
-    <div class="estado"><b>Administración</b><small>Abriendo<span class="puntos"></span></small></div>
+  <iframe id="app" title="MicoCat Administración" allow="clipboard-write"></iframe>
+  <div id="portada">
+    <div class="lienzo">
+      <div class="estado"><b>Administración</b><small id="msg">Abriendo<span class="puntos"></span></small></div>
+    </div>
   </div>
 <script>
   // URL de la app web de Apps Script (Implementar → Gestionar implementaciones → URL)
   var APP_URL = 'https://script.google.com/macros/s/AKfycbzMSXB_YBxM4pbiKrxxgvVHi_W_eyLp9lRQIBDhPgp1eYKU9xuy8pjdvDByx8clF8jlqw/exec?vista=admin';
-  document.getElementById('abrir').href = APP_URL;
-  // se muestra la portada un momento y luego entra a la app (también se puede tocar la pantalla)
-  setTimeout(function () { location.href = APP_URL; }, 1200);
+  var app = document.getElementById('app'), portada = document.getElementById('portada');
+  var inicio = Date.now(), cargada = false;
+  app.addEventListener('load', function () {
+    cargada = true;
+    // la portada se ve al menos 1.2 s, como pantalla de inicio
+    setTimeout(function () { portada.classList.add('fuera'); }, Math.max(0, 1200 - (Date.now() - inicio)));
+  });
+  app.src = APP_URL;
+  // si tarda demasiado (sin señal, por ejemplo), ofrecer abrirla directo
+  setTimeout(function () {
+    if (!cargada) document.getElementById('msg').innerHTML = 'Está tardando… <a href="' + APP_URL + '">abrir aquí</a>';
+  }, 20000);
 </script>
 </body>
 </html>
